@@ -1,1 +1,372 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>HadafCraft | هدف کرفت</title>
 
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    overflow: hidden;
+    background: #0f172a;
+    color: white;
+    font-family: Vazirmatn, sans-serif;
+}
+
+canvas {
+    display: block;
+    touch-action: none;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    color: white;
+    transition: 0.2s;
+}
+
+button:hover {
+    filter: brightness(1.15);
+}
+
+.glass {
+    background: rgba(15,23,42,.88);
+    backdrop-filter: blur(15px);
+    border: 1px solid #ffffff25;
+    border-radius: 20px;
+}
+
+/* Start screen */
+
+#menu {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #07142680;
+    backdrop-filter: blur(6px);
+}
+
+.menu-card {
+    width: min(420px,92%);
+    padding: 35px;
+    text-align: center;
+    box-shadow: 0 20px 80px #0005;
+}
+
+.logo {
+    font-size: 42px;
+    font-weight: 900;
+    direction: ltr;
+    letter-spacing: -2px;
+}
+
+.green {
+    color: #2dd4a8;
+}
+
+.subtitle {
+    color: #cbd5e1;
+    margin: 12px 0 24px;
+}
+
+.play {
+    width: 100%;
+    padding: 15px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #052e26;
+    background: linear-gradient(135deg,#34e4ba,#14b8a6);
+    border-radius: 15px;
+}
+
+.secondary {
+    width: 100%;
+    padding: 13px;
+    background: #334155;
+    margin-top: 10px;
+    border-radius: 15px;
+}
+
+.version {
+    margin-top: 20px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* Game interface */
+
+#hud {
+    display: none;
+}
+
+#brand {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    padding: 12px 18px;
+    direction: ltr;
+    font-size: 19px;
+    font-weight: 900;
+}
+
+#mission {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    width: 220px;
+    padding: 15px;
+}
+
+#mission p {
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.progress {
+    height: 8px;
+    background: #ffffff20;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+#progressBar {
+    width: 0%;
+    height: 100%;
+    background: #2dd4a8;
+    transition: .3s;
+}
+
+#crosshair {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    font: 28px monospace;
+    color: white;
+    text-shadow: 0 1px 4px black;
+    pointer-events: none;
+}
+
+#inventory {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 7px;
+    padding: 9px;
+    direction: ltr;
+}
+
+.slot {
+    width: 55px;
+    height: 55px;
+    border: 3px solid transparent;
+    border-radius: 12px;
+    box-shadow: inset 0 -10px #0002;
+    font-weight: 900;
+    text-shadow: 0 2px 3px #000;
+}
+
+.slot.active {
+    border-color: white;
+    transform: translateY(-7px);
+    box-shadow: 0 0 18px #2dd4a8;
+}
+
+#blockName {
+    position: fixed;
+    bottom: 107px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172acc;
+    padding: 7px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+#pause {
+    position: fixed;
+    top: 85px;
+    left: 15px;
+    padding: 10px 16px;
+    font-size: 18px;
+}
+
+#toast {
+    position: fixed;
+    left: 50%;
+    top: 25%;
+    transform: translateX(-50%);
+    padding: 15px 25px;
+    background: #059669;
+    border-radius: 15px;
+    display: none;
+    z-index: 20;
+}
+
+#mobile {
+    display: none;
+    position: fixed;
+    bottom: 150px;
+    width: 100%;
+    padding: 12px;
+    justify-content: space-between;
+    direction: ltr;
+    pointer-events: none;
+}
+
+#mobile div {
+    text-align: center;
+    pointer-events: auto;
+}
+
+#mobile button {
+    min-width: 45px;
+    height: 45px;
+    margin: 2px;
+    border-radius: 12px;
+    background: #0f172abf;
+    border: 1px solid #ffffff40;
+    touch-action: none;
+}
+
+@media (pointer: coarse) {
+    #mobile {
+        display: flex;
+    }
+}
+
+@media(max-width:600px) {
+    .slot {
+        width: 10.5vw;
+        height: 11vw;
+    }
+
+    #inventory {
+        gap: 4px;
+        padding: 7px;
+    }
+
+    #brand {
+        font-size: 14px;
+        padding: 10px;
+        left: 8px;
+        top: 8px;
+    }
+
+    #mission {
+        width: 175px;
+        padding: 10px;
+        right: 8px;
+        top: 8px;
+        font-size: 13px;
+    }
+
+    #blockName {
+        bottom: 90px;
+    }
+
+    .logo {
+        font-size: 35px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Main menu -->
+
+<div id="menu">
+    <div class="menu-card glass">
+
+        <div class="logo">
+            <span class="green">HADAF</span>CRAFT
+        </div>
+
+        <p class="subtitle">
+            روی هدفت تمرکز کن، دنیات رو بساز!
+        </p>
+
+        <button class="play" onclick="startGame()">
+            شروع بازی ▶
+        </button>
+
+        <button class="secondary" onclick="showHelp()">
+            🎮 آموزش بازی
+        </button>
+
+        <button class="secondary" onclick="resetWorld()">
+            ساخت دنیای جدید
+        </button>
+
+        <button class="secondary"
+        onclick="location.href='https://hadaf.site'">
+            بازگشت به سایت هدف
+        </button>
+
+        <div class="version">
+            HADAF.SITE • VERSION 1.0
+        </div>
+
+    </div>
+</div>
+
+<!-- Game HUD -->
+
+<div id="hud">
+
+    <div id="brand" class="glass">
+        <span class="green">HADAF</span>CRAFT
+    </div>
+
+    <div id="mission" class="glass">
+        <strong>🎯 هدف امروز</strong>
+
+        <p id="missionText">۱۰ بلوک بساز</p>
+
+        <div class="progress">
+            <div id="progressBar"></div>
+        </div>
+
+        <p id="streak">🔥 استریک: ۰</p>
+    </div>
+
+    <button id="pause" class="glass" onclick="pauseGame()">
+        Ⅱ
+    </button>
+
+    <div id="crosshair">+</div>
+
+    <div id="blockName"></div>
+
+    <div id="inventory" class="glass"></div>
+
+    <div id="mobile">
+        <div>
+            <button data-key="w">▲</button>
+            <br>
+            <button data-key="a">◀</button>
+            <button data-key="s">▼</button>
+            <button data-key="d">▶</button>
+        </div>
+
+        <div>
+            <button data-key="up
